@@ -1,30 +1,12 @@
-// Decorations (meme collage, lights, snow) + confetti. Plain script, no build needed.
-// Original meme-style decorations — all text/emoji/CSS, no copyrighted images.
+// Background wall of fake viral "news shorts", breaking-news ticker, and confetti.
+// The cards and headlines come from background.js. Edit that file, not this one.
 
-const WORDS = [
-  'EDI WOW 👏', 'AWIT 😩', 'SANA ALL 🥺🎁', 'GAGI 😂', 'NASA HULI ANG PAGSISISI 😭',
-  'CHAROT! 💅', 'MARITES ALERT 👀☕', 'PETMALU 🔥', 'LODI 🙌', 'BAWAL KJ 🚫',
-  'JOSE MARI CHAN SEASON NA 🎶', 'BER MONTHS NA! 🎄', 'SHEESH 🥶', 'ANYARE?! 😳',
-  'HAHAHA DEADMA 💀', 'NO TO SPOILERS 🤐', 'PUTO BUMBONG SUPREMACY 💜', 'ARAT NA! 🏃',
+// Fake relatives for the reveal screen (Christmas food family — never real participants).
+const RELATIVES = [
+  'Puto Bumbong', 'Bibingka', 'Leche Flan', 'Queso de Bola', 'Hamon', 'Lechon', 'Spaghetti',
+  'Fruit Salad', 'Buko Pandan', 'Ensaymada', 'Pancit', 'Lumpia', 'Hotdog sa Stick', 'Mango Float',
 ];
-
-const MEMES = [
-  ['BUDGET: ₱500 LANG', '😏', 'AKO: ₱499.75 + RESIBO'],
-  ['NUNG NALAMAN MO', '😱', 'SI BOSS NABUNOT MO'],
-  ['"SINO NABUNOT MO?"', '🤐', 'AKO: SECRET, MARITES'],
-  ['MONITO MONITA THEME:', '😑', 'SOMETHING SOFT… UNAN ULIT'],
-  ['13TH MONTH PAY:', '💸', '*NAWALA AGAD*'],
-  ['SI TITA SA NOCHE BUENA:', '🙃', '"KAILAN KA MAG-AASAWA?"'],
-  ['TELESERYE MODE:', '😤', 'IBINUKING MO ANG MONITO KO?!'],
-  ['NAG-WISHLIST AKO NG AIRPODS', '🥲', 'NAKUHA KO: TUMBLER'],
-  ['PARTY NG OFFICE', '🕺', 'SI KUYA IT SA DANCE FLOOR'],
-  ['DIET KO RAW', '🍗', 'NOCHE BUENA: HELLO'],
-  ['WHEN SOMEONE SAYS', '🎶', '"SEPTEMBER PA LANG, PASKO NA"'],
-  ['GIFT WRAPPING SKILLS:', '🫠', 'NEWSPAPER AT SCOTCH TAPE'],
-];
-
-const EMOJIS = ['🎄', '🎁', '⭐', '🎅', '❄️', '🔔', '🍖', '🧀', '🥳', '🎀'];
-const COLORS = ['c-red', 'c-green', 'c-gold', 'c-white'];
+const RELATIONS = ['kapatid ni', 'tito ni', 'pinsan ni', 'ninong ni', 'pamangkin ni', 'kuya ni', 'apo ni', 'uncle ni'];
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand = (min, max) => Math.random() * (max - min) + min;
@@ -39,54 +21,43 @@ function shuffle(arr) {
   return a;
 }
 
-function makeSticker(kind, item) {
-  const el = document.createElement('div');
-  el.className = `sticker sticker--${kind}`;
-  el.style.setProperty('--rot', `${rand(-14, 14).toFixed(1)}deg`);
-  el.style.setProperty('--dx', `${rand(-20, 20).toFixed(0)}px`);
-  el.style.setProperty('--dy', `${rand(-14, 14).toFixed(0)}px`);
-  el.style.setProperty('--dur', `${rand(4, 8).toFixed(1)}s`);
-  el.style.animationDelay = `${rand(-8, 0).toFixed(1)}s`;
-
-  if (kind === 'word') {
-    el.classList.add(pick(COLORS));
-    el.textContent = item;
-  } else if (kind === 'meme') {
-    const [top, face, bottom] = item;
-    for (const [cls, text] of [['meme-top', top], ['meme-face', face], ['meme-bottom', bottom]]) {
-      const part = document.createElement('div');
-      part.className = cls;
-      part.textContent = text;
-      el.appendChild(part);
-    }
-  } else {
-    el.textContent = item;
-  }
-  return el;
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
 }
 
-function initCollage(container) {
+function makeShort(item) {
+  const s = el('div', 'short');
+  s.style.setProperty('--bg', `linear-gradient(160deg, ${item.color || '#c62828'}, #000)`);
+  if (item.photo) {
+    const img = el('img', 'photo');
+    img.src = `/photos/${encodeURIComponent(item.photo)}`;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = () => { img.remove(); s.prepend(el('div', 'em', item.emoji || '🎁')); }; // missing file → emoji
+    s.append(img);
+  } else {
+    s.append(el('div', 'em', item.emoji || '🎁'));
+  }
+  const cap = el('div', 'cap');
+  String(item.caption || '').split('**').forEach((part, i) => cap.append(i % 2 ? el('b', '', part) : document.createTextNode(part)));
+  s.append(cap, el('div', 'views', `▶ ${rand(1, 9.9).toFixed(1)}M views`), el('div', 'viral', 'VIRAL'));
+  return s;
+}
+
+function initWall(container) {
   if (!container) return;
   const build = () => {
     const w = window.innerWidth;
-    const h = window.innerHeight;
-    const cell = w < 560 ? 150 : 230;
-    const cols = Math.max(2, Math.ceil((w + 80) / cell));
-    const rows = Math.max(3, Math.ceil((h + 80) / (cell * 0.78)));
+    const cols = w < 560 ? 3 : w < 1000 ? 5 : 7;
+    const cardH = ((w - 28) / cols) * (16 / 9);
+    const rows = Math.ceil(window.innerHeight / cardH) + 1;
     container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    container.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-
-    const words = shuffle(WORDS);
-    const memes = shuffle(MEMES);
-    let wi = 0;
-    let mi = 0;
+    const list = shuffle(typeof PHOTOS !== 'undefined' && PHOTOS.length ? PHOTOS : [{ caption: 'Secret Santa, **live na**! 🎁', emoji: '🎁' }]);
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < cols * rows; i++) {
-      const roll = Math.random();
-      if (roll < 0.4) frag.appendChild(makeSticker('word', words[wi++ % words.length]));
-      else if (roll < 0.75) frag.appendChild(makeSticker('meme', memes[mi++ % memes.length]));
-      else frag.appendChild(makeSticker('emoji', pick(EMOJIS)));
-    }
+    for (let i = 0; i < cols * rows; i++) frag.append(makeShort(list[i % list.length]));
     container.replaceChildren(frag);
   };
   build();
@@ -95,7 +66,6 @@ function initCollage(container) {
   window.addEventListener('resize', () => {
     clearTimeout(t);
     t = setTimeout(() => {
-      // ignore mobile address-bar height jitter
       if (Math.abs(window.innerWidth - lastW) < 40) return;
       lastW = window.innerWidth;
       build();
@@ -103,53 +73,38 @@ function initCollage(container) {
   });
 }
 
-function initLights(container) {
-  if (!container) return;
-  const colors = ['#ff3b3b', '#2ee86f', '#ffd23f', '#ffffff', '#3bb3ff'];
-  const count = Math.max(10, Math.floor(window.innerWidth / 45));
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < count; i++) {
-    const b = document.createElement('span');
-    b.className = 'bulb';
-    b.style.setProperty('--c', colors[i % colors.length]);
-    b.style.setProperty('--delay', `${(i % 3) * 0.4}s`);
-    frag.appendChild(b);
-  }
-  container.replaceChildren(frag);
-}
-
-function initSnow(container, amount = 36) {
-  if (!container || reduceMotion()) return;
-  const flakes = ['❄', '❅', '❆', '•'];
-  const n = window.innerWidth < 560 ? Math.round(amount / 2) : amount;
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < n; i++) {
-    const f = document.createElement('span');
-    f.className = 'flake';
-    f.textContent = pick(flakes);
-    f.style.left = `${rand(0, 100)}vw`;
-    f.style.fontSize = `${rand(10, 24).toFixed(0)}px`;
-    f.style.opacity = rand(0.4, 0.95).toFixed(2);
-    f.style.animationDuration = `${rand(8, 18).toFixed(1)}s`;
-    f.style.animationDelay = `${rand(-18, 0).toFixed(1)}s`;
-    f.style.setProperty('--drift', `${rand(-80, 80).toFixed(0)}px`);
-    frag.appendChild(f);
-  }
-  container.replaceChildren(frag);
+function initTicker() {
+  const bar = el('div', 'breaking');
+  bar.setAttribute('aria-hidden', 'true');
+  const tag = el('div', 'tag');
+  tag.append(el('i'), document.createTextNode('BREAKING'));
+  const tick = el('div', 'tick');
+  const track = el('div', 'ticker-track');
+  const lines = typeof TICKER !== 'undefined' && TICKER.length ? TICKER : ['SECRET SANTA: PINOY EDITION 🎅'];
+  for (const t of [...lines, ...lines]) track.append(el('span', '', `${t}   •`));
+  tick.append(track);
+  bar.append(tag, tick);
+  document.body.prepend(bar);
 }
 
 function initDecor({ dim = false } = {}) {
-  initLights(document.getElementById('lights'));
-  initCollage(document.getElementById('collage'));
-  initSnow(document.getElementById('snow'), dim ? 18 : 36);
-  if (dim) document.getElementById('collage')?.style.setProperty('opacity', '0.35');
+  initTicker();
+  initWall(document.getElementById('collage'));
+  if (dim) document.getElementById('collage')?.style.setProperty('opacity', '0.45');
 }
 
-// Tiny dependency-free confetti burst.
-const CONFETTI_COLORS = ['#d62828', '#1b7a43', '#f5c518', '#ffffff', '#ff7aa2', '#3bb3ff'];
+/** Three random funny relatives, e.g. ["kapatid ni Puto Bumbong", "tito ni Bibingka", ...] */
+function fakeRelatives(n = 3) {
+  const people = shuffle(RELATIVES);
+  const rels = shuffle(RELATIONS);
+  return Array.from({ length: n }, (_, i) => `${rels[i]} ${people[i]}`);
+}
+
+// ---------- confetti ----------
+const CONFETTI_COLORS = ['#e10600', '#ffe600', '#ffffff', '#111111', '#00a650'];
 
 function confetti(canvas, { count = 180, duration = 3200 } = {}) {
-  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!canvas || reduceMotion()) return;
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth;
@@ -157,7 +112,6 @@ function confetti(canvas, { count = 180, duration = 3200 } = {}) {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
   const parts = Array.from({ length: count }, () => ({
     x: w / 2 + (Math.random() - 0.5) * w * 0.3,
     y: h * 0.45,
@@ -166,15 +120,13 @@ function confetti(canvas, { count = 180, duration = 3200 } = {}) {
     size: Math.random() * 8 + 5,
     rot: Math.random() * Math.PI,
     vr: (Math.random() - 0.5) * 0.3,
-    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-    shape: Math.random() < 0.3 ? 'circle' : 'rect',
+    color: pick(CONFETTI_COLORS),
   }));
-
   const start = performance.now();
   function frame(now) {
     const t = now - start;
     ctx.clearRect(0, 0, w, h);
-    const fade = Math.max(0, 1 - t / duration);
+    ctx.globalAlpha = Math.max(0, 1 - t / duration);
     for (const p of parts) {
       p.vy += 0.35;
       p.vx *= 0.99;
@@ -182,17 +134,10 @@ function confetti(canvas, { count = 180, duration = 3200 } = {}) {
       p.y += p.vy;
       p.rot += p.vr;
       ctx.save();
-      ctx.globalAlpha = fade;
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      if (p.shape === 'circle') {
-        ctx.beginPath();
-        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-      }
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
       ctx.restore();
     }
     if (t < duration) requestAnimationFrame(frame);

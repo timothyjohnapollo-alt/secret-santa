@@ -5,6 +5,8 @@ A simple website with no database to set up. Everything is saved in Netlify's bu
 ```
 public/index.html            → the page everyone uses
 public/admin.html            → your admin page (yoursite.netlify.app/admin)
+public/background.js         → ✏️ background photos, captions and the BREAKING ticker (edit this one)
+public/photos/               → put your background images here
 public/style.css, fun.js     → design and animations
 netlify/functions/api.mjs    → the backend (pairing, saving, security)
 ```
@@ -36,3 +38,15 @@ Done! Share `https://yoursite.netlify.app` and keep `/admin` for yourself.
 - People reveal with **codename + email**. They only ever see their partner's codename. Revealing again shows the same person.
 - 5 wrong emails in a row locks that codename. Click **Unlock** in admin to let them try again.
 - **Undo shuffle** keeps everyone and lets you reshuffle. **Delete everyone** starts completely fresh.
+
+## Change the background photos
+1. Put your image in `public/photos/` (jpg, png, webp or gif; under ~500 KB loads fastest).
+2. Open `public/background.js` and add a line to `PHOTOS`:
+   ```js
+   { photo: 'my-picture.jpg', caption: 'Si Boss, **kapatid ni Bonus**, dumating na 🎉' },
+   ```
+   Words between `**` get the yellow highlight.
+3. Delete the `sample-…` lines you don't want.
+4. Commit to GitHub, and Netlify updates on its own.
+
+If a file name is misspelled, that card shows an emoji instead, so nothing breaks.

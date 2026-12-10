@@ -6,26 +6,26 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Admin HQ · Secret Santa</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body class="admin">
   <div class="collage" id="collage" aria-hidden="true"></div>
-  <div class="lights" id="lights" aria-hidden="true"></div>
-  <div class="snow" id="snow" aria-hidden="true"></div>
 
   <main class="stage">
     <!-- login -->
     <section class="card login-card" id="login">
-      <div class="santa-hat" aria-hidden="true"><div class="cone"></div><div class="brim"></div><div class="pom"></div></div>
-      <h1 class="title">ADMIN <span>HQ</span> 🕵️</h1>
-      <p class="subtitle">Para kay Santa lang 'to. Bawal ang marites.</p>
-      <form id="login-form">
-        <label class="field"><span class="field-label">Admin password</span>
-          <input class="input" id="pw" type="password" autocomplete="current-password" /></label>
-        <button class="btn btn-red btn-block" type="submit">LOGIN 🔐</button>
-      </form>
-      <div class="alert" id="login-alert" hidden></div>
+      <div class="live-bar"><span><i></i>RESTRICTED · ADMIN ONLY</span><small>🔒</small></div>
+      <div class="card-body">
+        <h1 class="title">ADMIN <span>HQ</span> 🕵️</h1>
+        <p class="subtitle">Para kay Santa lang 'to 🎅</p>
+        <form id="login-form">
+          <label class="field"><span class="field-label">Admin password</span>
+            <input class="input" id="pw" type="password" autocomplete="current-password" /></label>
+          <button class="btn btn-red btn-block" type="submit">LOGIN 🔐</button>
+        </form>
+        <div class="alert" id="login-alert" hidden></div>
+      </div>
     </section>
 
     <!-- dashboard -->
@@ -94,6 +94,7 @@
     </section>
   </main>
 
+  <script src="/background.js"></script>
   <script src="/fun.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);

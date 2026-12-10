@@ -36,7 +36,7 @@ async function update(change) {
     if (write.modified) return result;
     await sleep(40 + Math.random() * 160);
   }
-  throw new HttpError(503, 'Ang daming sabay-sabay! 😅 Subukan ulit.');
+  throw new HttpError(503, 'ang daming sabay-sabay 😅 try ulit.');
 }
 
 // ---------- helpers ----------
@@ -85,9 +85,9 @@ function undoDraw(data) {
 }
 
 function addPerson(data, codename, email, test = false) {
-  if (data.phase !== 'open') throw new HttpError(409, 'Nasa huli ang pagsisisi! 😭 Na-shuffle na, sarado na ang registration. Kausapin si Admin.');
-  if (data.people.some((p) => same(p.codename, codename))) throw new HttpError(409, 'Gagi, may naka-claim na ng codename na yan! 😂 Pili ka ng iba.');
-  if (!test && data.people.some((p) => !p.test && p.email === email)) throw new HttpError(409, 'Edi wow, registered ka na pala! 👏 Isang entry lang per tao.');
+  if (data.phase !== 'open') throw new HttpError(409, 'nasa huli ang pagsisisi 😭 na-shuffle na, sarado na ang sign-ups. chat mo si admin.');
+  if (data.people.some((p) => same(p.codename, codename))) throw new HttpError(409, "gagi 😭 may naka-claim na ng codename na 'yan. pili ka ng iba.");
+  if (!test && data.people.some((p) => !p.test && p.email === email)) throw new HttpError(409, 'edi wow 👏 registered ka na pala. isang entry lang per tao, ghorl.');
   const person = { id: id(), codename, email, test, createdAt: new Date().toISOString(), givesTo: null, revealedAt: null, fails: 0, locked: false };
   data.people.push(person);
   return person;
@@ -103,21 +103,21 @@ const PUBLIC = {
   async join(body) {
     const codename = cleanName(body.codename);
     const email = cleanEmail(body.email);
-    if (!validName(codename)) throw new HttpError(400, "Awit! 😩 Codename dapat 2–30 characters, letters/numbers/spaces lang.");
-    if (!validEmail(email)) throw new HttpError(400, 'Hala, parang hindi email yan. 🤨 Pakicheck ulit.');
+    if (!validName(codename)) throw new HttpError(400, 'awit 💀 codename dapat 2–30 characters, letters/numbers/spaces lang.');
+    if (!validEmail(email)) throw new HttpError(400, 'hala, parang hindi email yan 🤨 check mo ulit.');
     return update((d) => ({ codename: addPerson(d, codename, email).codename }));
   },
 
   async reveal(body) {
     const codename = cleanName(body.codename);
     const email = cleanEmail(body.email);
-    const WRONG = new HttpError(401, 'Awit! 😩 Hindi ka namin kilala. Mali ang codename o email — check mo ulit.');
+    const WRONG = new HttpError(401, 'awit 💀 hindi ka namin kilala. mali ang codename o email, check mo ulit bestie.');
     if (!codename || !email) throw WRONG;
     return update((d) => {
-      if (d.phase !== 'drawn') throw new HttpError(409, 'Chill ka lang! 😅 Hindi pa nag-shuffle si Admin. Balik ka mamaya.');
+      if (d.phase !== 'drawn') throw new HttpError(409, 'chill ka lang 😅 di pa nag-shuffle si admin. balik ka mamaya.');
       const me = d.people.find((p) => same(p.codename, codename));
       if (!me) throw WRONG;
-      if (me.locked) throw new HttpError(423, 'Naku, na-lock ka dahil sa sobrang daming maling try. 🔒 Kausapin si Admin.');
+      if (me.locked) throw new HttpError(423, 'naku, na-lock ka 🔒 sobrang daming maling try. chat mo si admin.');
       if (me.email !== email) {
         me.fails = (me.fails || 0) + 1;
         if (me.fails >= 5) me.locked = true;
@@ -231,7 +231,7 @@ export default async (req) => {
   } catch (e) {
     if (e instanceof HttpError) return json(e.status, { error: e.message });
     console.error(e);
-    return json(500, { error: 'Ay, may sumabog sa server! 💥 Subukan ulit.' });
+    return json(500, { error: 'ay, may sumabog sa server 💥 try ulit.' });
   }
 };
 
