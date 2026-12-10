@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin HQ · Secret Santa</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="admin">
+  <div class="collage" id="collage" aria-hidden="true"></div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- login -->
+    <section class="card login-card" id="login">
+      <div class="santa-hat" aria-hidden="true"><div class="cone"></div><div class="brim"></div><div class="pom"></div></div>
+      <h1 class="title">ADMIN <span>HQ</span> 🕵️</h1>
+      <p class="subtitle">para kay santa lang 'to 🎅</p>
+      <form id="login-form">
+        <label class="field"><span class="field-label">Admin password</span>
+          <input class="input" id="pw" type="password" autocomplete="current-password" /></label>
+        <button class="btn btn-red btn-block" type="submit">LOGIN 🔐</button>
+      </form>
+      <div class="alert" id="login-alert" hidden></div>
+    </section>
+
+    <!-- dashboard -->
+    <section class="dash" id="dash" hidden>
+      <header class="card dash-header">
+        <div><h1 class="title title--left">ADMIN <span>HQ</span> 🕵️</h1><p class="dash-sub">Secret Santa: Pinoy Edition</p></div>
+        <div class="dash-header-actions">
+          <button class="btn btn-ghost btn-sm" id="b-refresh" type="button">↻ Refresh</button>
+          <button class="btn btn-ghost btn-sm" id="b-logout" type="button">Logout</button>
+        </div>
+      </header>
+
+      <div class="alert" id="alert" hidden></div>
+
+      <div class="stats">
+        <div class="stat card"><span class="stat-label">Phase</span><span class="stat-value" id="s-phase">—</span></div>
+        <div class="stat card"><span class="stat-label">People</span><span class="stat-value" id="s-total">0</span></div>
+        <div class="stat card"><span class="stat-label">Revealed</span><span class="stat-value" id="s-rev">—</span></div>
+        <div class="stat card"><span class="stat-label">Locked out</span><span class="stat-value" id="s-lock">0</span></div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>🎲 The Draw</h2>
+          <p class="muted" id="draw-help"></p>
+          <div class="stack">
+            <button class="btn btn-red btn-block btn-big" id="b-shuffle" type="button">SHUFFLE NA! 🎲</button>
+            <button class="btn btn-ghost btn-block" id="b-undo" type="button" hidden>↩️ Undo shuffle</button>
+            <button class="btn btn-ghost btn-block danger" id="b-wipe" type="button">Delete everyone &amp; start over</button>
+          </div>
+        </section>
+        <section class="card">
+          <h2>➕ Add a person</h2>
+          <form id="add-form">
+            <label class="field"><span class="field-label">Codename</span><input class="input input-sm" id="a-code" maxlength="30" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">Email</span><input class="input input-sm" id="a-email" type="email" autocomplete="off" /></label>
+            <button class="btn btn-block" id="b-add" type="submit">Add</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="card test-card">
+        <h2>🧪 Test Mode</h2>
+        <p class="muted">Add fake people, shuffle, then reveal on the public page as any <b>TEST …</b> codename with email <b>test@test.com</b>. Remove them when done; it undoes the shuffle too. Repeat as much as you like.</p>
+        <div class="test-row">
+          <label class="test-count"><span class="field-label">How many?</span><input class="input input-sm" id="t-count" type="number" min="1" max="20" value="5" /></label>
+          <button class="btn btn-gold" id="b-addtest" type="button">➕ Add test people</button>
+          <button class="btn btn-ghost danger" id="b-cleartest" type="button">🧹 Remove all test people</button>
+          <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">Open public page ↗</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="table-head">
+          <h2>👥 Participants</h2>
+          <label class="toggle"><input type="checkbox" id="show-pairs" /> <span>👁 Show pairings</span></label>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>#</th><th>Codename</th><th>Email</th><th class="col-pair">Gives a gift to</th><th>Revealed?</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="muted center" id="empty" hidden>Wala pang sumasali. Share the link! 📣</p>
+      </section>
+    </section>
+  </main>
+
+  <script src="/fun.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let password = sessionStorage.getItem('santa_admin') || '';
+    let data = { phase: 'open', people: [] };
+
+    async function api(action, extra = {}) {
+      let res;
+      try {
+        res = await fetch('/api', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-admin-password': password },
+          body: JSON.stringify({ action, ...extra }),
+        });
+      } catch { throw new Error('No connection. Try again.'); }
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401) { logout(); throw new Error(body.error || 'Wrong password'); }
+      if (!res.ok) throw new Error(body.error || 'Server error');
+      return body;
+    }
+    function say(msg, type = 'error', box = 'alert') {
+      const el = $(box); el.className = 'alert alert--' + type; el.textContent = msg; el.hidden = false;
+    }
+    function td(text, cls) { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; }
+    const time = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+
+    function logout() {
+      password = ''; sessionStorage.removeItem('santa_admin');
+      $('dash').hidden = true; $('login').hidden = false;
+    }
+
+    async function load() {
+      data = await api('list');
+      $('login').hidden = true; $('dash').hidden = false;
+      render();
+    }
+
+    // Run an admin action with a busy button, then refresh the list.
+    async function run(btn, action, extra, successMsg) {
+      const old = btn.textContent; btn.disabled = true; btn.textContent = 'Working…';
+      try {
+        const r = await api(action, extra);
+        await load();
+        if (successMsg) say(typeof successMsg === 'function' ? successMsg(r) : successMsg, 'success');
+        return r;
+      } catch (e) { say(e.message); }
+      finally { btn.disabled = false; btn.textContent = old; render(); }
+    }
+
+    function render() {
+      const drawn = data.phase === 'drawn';
+      const ppl = data.people;
+      const tests = ppl.filter((p) => p.test).length;
+      $('s-phase').textContent = drawn ? 'DRAWN 🎲' : 'OPEN 📝';
+      $('s-total').textContent = ppl.length;
+      $('s-rev').textContent = drawn ? `${ppl.filter((p) => p.revealedAt).length}/${ppl.length}` : '—';
+      $('s-lock').textContent = ppl.filter((p) => p.locked).length;
+
+      $('b-shuffle').hidden = drawn;
+      $('b-shuffle').disabled = ppl.length < 3;
+      $('b-undo').hidden = !drawn;
+      $('draw-help').textContent = drawn
+        ? `Shuffled ${time(data.drawnAt)}. Everyone can reveal now. Undo anytime to shuffle again.`
+        : ppl.length < 3 ? `Need at least 3 people (now ${ppl.length}).` : `Hit shuffle when everyone has joined. All ${ppl.length} get paired at once.`;
+      $('b-add').disabled = drawn; $('b-addtest').disabled = drawn; $('b-cleartest').disabled = tests === 0;
+
+      document.querySelector('.table').classList.toggle('pairs-hidden', !$('show-pairs').checked);
+      $('empty').hidden = ppl.length > 0;
+      $('rows').replaceChildren(...ppl.map((p, i) => {
+        const tr = document.createElement('tr');
+        const name = td(p.codename, 'codename');
+        if (p.test) { const c = document.createElement('span'); c.className = 'chip chip--test'; c.textContent = 'TEST'; name.append(c); }
+        const status = document.createElement('td');
+        const chip = document.createElement('span');
+        chip.className = 'chip ' + (p.locked ? 'chip--locked' : p.revealedAt ? 'chip--yes' : 'chip--no');
+        chip.textContent = p.locked ? '🔒 Locked' : p.revealedAt ? '✅ ' + time(p.revealedAt) : drawn ? 'Not yet' : '—';
+        status.append(chip);
+        const act = document.createElement('td');
+        const btn = (label, fn, danger) => { const b = document.createElement('button'); b.className = 'mini-btn' + (danger ? ' danger' : ''); b.textContent = label; b.onclick = fn; act.append(b); };
+        if (!drawn) btn('Remove', (e) => confirm(`Remove ${p.codename}?`) && run(e.target, 'remove', { id: p.id }), true);
+        if (p.locked) btn('Unlock', (e) => run(e.target, 'unlock', { id: p.id }, `${p.codename} unlocked.`));
+        tr.append(td(i + 1), name, td(p.email, 'email'), td(p.givesToName ? '🎁 ' + p.givesToName : '—', 'col-pair codename'), status, act);
+        return tr;
+      }));
+    }
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      password = $('pw').value;
+      const b = e.submitter; b.disabled = true;
+      try { await load(); sessionStorage.setItem('santa_admin', password); $('pw').value = ''; $('login-alert').hidden = true; }
+      catch (err) { say(err.message, 'error', 'login-alert'); }
+      finally { b.disabled = false; }
+    });
+    $('b-logout').onclick = logout;
+    $('b-refresh').onclick = (e) => run(e.target, 'list');
+    $('show-pairs').onchange = render;
+
+    $('b-shuffle').onclick = (e) => {
+      if (confirm(`Shuffle ${data.people.length} people now? This closes sign-ups.`))
+        run(e.target, 'shuffle', {}, (r) => `🎉 Done! ${r.count} people paired. Tell everyone to reveal!`);
+    };
+    $('b-undo').onclick = (e) => {
+      if (confirm('Undo the shuffle? Pairings are erased and sign-ups reopen. Everyone stays registered.'))
+        run(e.target, 'undo', {}, '↩️ Shuffle undone. Shuffle again whenever you want.');
+    };
+    $('b-wipe').onclick = (e) => {
+      if (prompt('This deletes EVERYONE. Type DELETE to confirm.') === 'DELETE')
+        run(e.target, 'wipe', {}, 'Everything deleted. Fresh start! 🎄');
+    };
+    $('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await run($('b-add'), 'add', { codename: $('a-code').value, email: $('a-email').value }, 'Added!');
+      if (r) e.target.reset();
+    });
+    $('b-addtest').onclick = (e) =>
+      run(e.target, 'addTest', { count: Number($('t-count').value) }, (r) => `🧪 Added ${r.added} test people (email: test@test.com).`);
+    $('b-cleartest').onclick = (e) => {
+      if (confirm('Remove all test people? If they were shuffled, the shuffle is undone too.'))
+        run(e.target, 'clearTest', {}, (r) => `🧹 Removed ${r.removed} test people. Back to sign-ups.`);
+    };
+
+    // auto-refresh every 15s
+    setInterval(() => { if (!document.hidden && password && !$('dash').hidden) load().catch(() => {}); }, 15000);
+
+    initDecor({ dim: true });
+    if (password) load().catch(() => logout());
+  </script>
+</body>
+</html>
