@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>SECRET SANTA: PINOY EDITION 🎅</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="collage" id="collage" aria-hidden="true"></div>
+  <img class="parol parol--left" src="/parol.svg" alt="" aria-hidden="true" />
+  <img class="parol parol--right" src="/parol.svg" alt="" aria-hidden="true" />
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <main class="stage">
+    <section class="card" aria-live="polite">
+      <div class="santa-hat" aria-hidden="true"><div class="cone"></div><div class="brim"></div><div class="pom"></div></div>
+      <h1 class="title">SECRET SANTA: <span>PINOY EDITION</span> 🎅</h1>
+      <p class="subtitle">Handa ka na bang malaman kung sino ang pagbibigyan mo? Enter your codename and let the Christmas chaos begin!</p>
+      <div class="phase-pill" id="pill"><span><i class="dot"></i> <b id="pill-text">Checking…</b></span></div>
+
+      <!-- loading -->
+      <div class="view loading-view" id="v-loading"><div class="big-emoji">🎄</div><p id="loading-text">loading… nagluluto pa si mama ng spaghetti 🍝</p></div>
+
+      <!-- sign up (before shuffle) -->
+      <form class="view" id="v-join" hidden novalidate>
+        <h2>sali ka na, bestie 🙋</h2>
+        <label class="field"><span class="field-label">Your codename</span>
+          <input class="input" id="j-code" maxlength="30" autocomplete="off" placeholder="e.g. Bibingka Supremacy" />
+          <span class="field-hint">wag totoong pangalan, obvious ka masyado 💀</span></label>
+        <label class="field"><span class="field-label">Your email</span>
+          <input class="input" id="j-email" type="email" maxlength="254" autocomplete="email" placeholder="juan@company.com" />
+          <span class="field-hint">si admin lang makakakita nito, promise 🤐 kailangan mo ulit 'to pag mag-reveal.</span></label>
+        <button class="btn btn-red btn-block btn-big" type="submit">G, SALI AKO! 🎄</button>
+        <p class="mini">👥 <span id="count">0</span> na ang sumali. hintayin ang shuffle ni admin ✨</p>
+      </form>
+
+      <!-- joined, waiting -->
+      <div class="view center" id="v-joined" hidden>
+        <div class="big-emoji">🎉</div>
+        <h2>pasok ka na, <span id="joined-name"></span>! 🎉</h2>
+        <p>pag nag-shuffle na si admin, lalabas dito ang reveal button. pwede mo munang isara, balik ka na lang later. no need mag-refresh.</p>
+        <div class="waiting">⏳ waiting sa shuffle ni admin<span class="dots"></span></div>
+        <button class="btn btn-ghost" id="b-another" type="button">mag-register ng iba</button>
+      </div>
+
+      <!-- reveal form (after shuffle) -->
+      <form class="view" id="v-reveal" hidden novalidate>
+        <h2>na-shuffle na! 🎲 ikaw na, bestie</h2>
+        <label class="field"><span class="field-label">Your codename</span>
+          <input class="input" id="r-code" maxlength="30" autocomplete="off" placeholder="Enter your assigned codename" /></label>
+        <label class="field"><span class="field-label">Your email</span>
+          <input class="input" id="r-email" type="email" maxlength="254" autocomplete="email" placeholder="Same email you signed up with" /></label>
+        <button class="btn btn-red btn-block btn-big" type="submit">REVEAL MY PERSON!</button>
+      </form>
+
+      <!-- result -->
+      <div class="view result-view" id="v-result" hidden>
+        <p class="hohoho">HO HO HO! 🎅 YOUR GIFT PARTNER IS…</p>
+        <div class="giftbox" id="gift" aria-hidden="true"><div class="lid"><span class="bow">🎀</span></div><div class="box"></div></div>
+        <div class="roulette" id="roulette" aria-hidden="true"></div>
+        <div class="reveal-card" id="reveal-card" hidden>
+          <div class="winner-stamp">MAY NANALO NA! 🏆</div>
+          <p class="reveal-label">YOUR ASSIGNED PERSON:</p>
+          <p class="assigned" id="partner"></p>
+          <p class="funny">Congratulations! Ikaw ang magiging dahilan ng saya niya this Christmas. Huwag mong ibuking ang sarili mo!</p>
+          <p class="repeat-note" id="repeat-note" hidden>(siya pa rin. walang palitan, no refunds 💀)</p>
+          <div class="actions"><button class="btn btn-big" id="b-got" type="button">I'VE GOT MY PERSON! 🎁</button></div>
+        </div>
+      </div>
+
+      <!-- done -->
+      <div class="view center" id="v-done" hidden>
+        <div class="big-emoji">🤫</div>
+        <h2>shhh… secret lang natin 'yan 🤐</h2>
+        <p>wag ibuking ang sarili. nakalimutan mo kung sino? balik ka lang dito, i-enter ulit ang codename + email mo.</p>
+        <button class="btn btn-ghost" id="b-back" type="button">balik sa simula</button>
+      </div>
+
+      <div class="alert" id="alert" role="alert" hidden></div>
+    </section>
+
+    <section class="card how">
+      <h2>HOW IT WORKS</h2>
+      <ol>
+        <li><span>Enter your codename.<small>bago ang shuffle: sign up with codename &amp; email.</small></span></li>
+        <li><span>Click the reveal button.<small>pag na-shuffle na ni admin, ilagay ulit ang codename + email mo.</small></span></li>
+        <li><span>Discover your exchange gift partner.</span></li>
+        <li><span>Keep it SECRET! Wag kang marites! 🤐</span></li>
+      </ol>
+    </section>
+    <footer class="footer">gawa with 🎄, 🍖 at maraming charot 💅</footer>
+  </main>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="/fun.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const alertBox = $('alert');
+    const DECOYS = ['si boss?? 😱', 'si crush?? 😳', 'si ninong? 🙈', 'keratin?! 😳', 'birthday ko? 🎂', 'beke nemen… 🥺', 'bakit kasalanan ko? 😭', 'walang himala… 🙏', 'ikaw mismo?? charot'];
+    let state = { phase: null, drawnAt: null, count: 0 };
+    let view = 'loading';
+
+    // ---- small helpers ----
+    async function api(action, data = {}) {
+      let res;
+      try {
+        res = await fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
+      } catch {
+        throw new Error('walang internet ata bestie 📡 try ulit.');
+      }
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Ay, may problema sa server. 💥');
+      return body;
+    }
+    function show(name) {
+      view = name;
+      for (const v of ['loading', 'join', 'joined', 'reveal', 'result', 'done']) $('v-' + v).hidden = v !== name;
+      alertBox.hidden = true;
+    }
+    function say(msg, type = 'error') { alertBox.className = 'alert alert--' + type; alertBox.textContent = msg; alertBox.hidden = false; }
+    function loading(btn, text) {
+      const old = btn.textContent; btn.disabled = true; btn.textContent = text;
+      return () => { btn.disabled = false; btn.textContent = old; };
+    }
+    const mem = {
+      get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+      del: (k) => { try { localStorage.removeItem(k); } catch {} },
+    };
+
+    function drawPill() {
+      $('pill').className = 'phase-pill ' + (state.phase === 'drawn' ? 'is-drawn' : 'is-open');
+      $('pill-text').textContent = state.phase === 'drawn' ? 'Na-shuffle na! Reveal time 🎁' : `Registration open · ${state.count} joined`;
+      $('count').textContent = state.count;
+    }
+
+    function route() {
+      drawPill();
+      if (state.phase === 'open') {
+        const joined = mem.get('santa_joined');
+        if (joined) { $('joined-name').textContent = joined; show('joined'); } else show('join');
+      } else {
+        mem.del('santa_joined');
+        if (!$('r-code').value) $('r-code').value = mem.get('santa_code') || '';
+        show('reveal');
+      }
+    }
+
+    async function loadStatus() {
+      state = await api('status');
+    }
+
+    // ---- sign up ----
+    $('v-join').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codename = $('j-code').value.trim();
+      const email = $('j-email').value.trim();
+      if (codename.length < 2) return say('awit 💀 lagyan mo ng codename (at least 2 letters).');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('hala, parang hindi email yan 🤨');
+      const done = loading(e.submitter, 'Sinasali ka…');
+      try {
+        const r = await api('join', { codename, email });
+        mem.set('santa_joined', r.codename); mem.set('santa_code', r.codename);
+        e.target.reset();
+        state.count++; drawPill();
+        $('joined-name').textContent = r.codename;
+        show('joined');
+        confetti($('confetti'), { count: 120, duration: 2500 });
+      } catch (err) { say(err.message); }
+      finally { done(); }
+    });
+
+    $('b-another').addEventListener('click', () => { mem.del('santa_joined'); show('join'); $('j-code').focus(); });
+
+    // ---- reveal ----
+    $('v-reveal').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codename = $('r-code').value.trim();
+      const email = $('r-email').value.trim();
+      if (!codename || !email) return say('ilagay ang codename at email mo bestie 🙏');
+      const done = loading(e.submitter, 'Nagbubunot…');
+      try {
+        const r = await api('reveal', { codename, email });
+        mem.set('santa_code', codename);
+        done();
+        playReveal(r.partner, !r.firstReveal);
+      } catch (err) {
+        done();
+        say(err.message);
+        if (/shuffle/i.test(err.message)) { await loadStatus().catch(() => {}); drawPill(); }
+      }
+    });
+
+    function playReveal(name, repeat) {
+      show('result');
+      const gift = $('gift'), roulette = $('roulette'), card = $('reveal-card');
+      $('partner').textContent = name;
+      $('repeat-note').hidden = !repeat;
+      card.hidden = true; roulette.hidden = false;
+      gift.classList.remove('is-open'); gift.classList.add('is-shaking');
+      roulette.classList.add('is-spinning');
+      let i = 0;
+      const tick = setInterval(() => { roulette.textContent = DECOYS[i++ % DECOYS.length]; }, 140);
+      setTimeout(() => {
+        clearInterval(tick);
+        roulette.hidden = true; roulette.classList.remove('is-spinning');
+        gift.classList.remove('is-shaking'); gift.classList.add('is-open');
+        setTimeout(() => { card.hidden = false; confetti($('confetti')); }, 450);
+      }, 2400);
+    }
+
+    $('b-got').addEventListener('click', () => { $('partner').textContent = ''; show('done'); confetti($('confetti'), { count: 90, duration: 2000 }); });
+    $('b-back').addEventListener('click', route);
+
+    // ---- check every 15s if admin shuffled / reset ----
+    setInterval(async () => {
+      if (document.hidden || view === 'result' || view === 'done') return;
+      const before = state.phase + state.drawnAt;
+      try { await loadStatus(); } catch { return; }
+      drawPill();
+      if (before !== state.phase + state.drawnAt) {
+        route();
+        if (state.phase === 'drawn') say('na-shuffle na ni admin! 🎲 reveal mo na, go!', 'info');
+      }
+    }, 15000);
+
+    // ---- start ----
+    initDecor();
+    (async function start() {
+      try { await loadStatus(); route(); }
+      catch (err) { $('loading-text').textContent = 'di maabot ang server… 😵 try ulit in a sec.'; setTimeout(start, 5000); }
+    })();
+  </script>
+</body>
+</html>
