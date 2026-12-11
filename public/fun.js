@@ -80,7 +80,7 @@ function initTicker() {
   tag.append(el('i'), document.createTextNode('BREAKING'));
   const tick = el('div', 'tick');
   const track = el('div', 'ticker-track');
-  const lines = typeof TICKER !== 'undefined' && TICKER.length ? TICKER : ['SECRET SANTA: PINOY EDITION 🎅'];
+  const lines = typeof TICKER !== 'undefined' && TICKER.length ? TICKER : ['ciannat battle royale'];
   for (const t of [...lines, ...lines]) track.append(el('span', '', `${t}   •`));
   tick.append(track);
   bar.append(tag, tick);
