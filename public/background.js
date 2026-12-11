@@ -19,14 +19,14 @@
 // =====================================================================
 
 const PHOTOS = [
-  { photo: 'sample-tree.svg',       caption: 'Christmas Tree, **kapatid ni Parol**, naka-on na ang ilaw 🎄' },
-  { photo: 'sample-gift.svg',       caption: 'Exchange gift, **₱500 budget**, ₱499.75 + resibo 🧾' },
-  { photo: 'sample-parol.svg',      caption: 'Parol, **kapatid ni Christmas Lights**, nagningning na 🌟' },
-  { photo: 'sample-santa-hat.svg',  caption: 'Santa Hat, **tito ni Santa**, sinuot ulit sa party 🎅' },
-  { photo: 'sample-candy-cane.svg', caption: 'Candy Cane, **pinsan ni Tsokolate**, nawawala sa ref 🍬' },
-  { photo: 'sample-bell.svg',       caption: 'Jingle Bell, **kapatid ni Kampana**, nag-ingay na naman 🔔' },
-  { photo: 'sample-ornaments.svg',  caption: 'Christmas Balls, **apo ni Lola**, nabasag na naman 😭' },
-  { photo: 'sample-snowman.svg',    caption: 'Snowman, **pinsan ni Halo-Halo**, natunaw sa init ☀️' },
+  { photo: 'kerwin1.jpg',   },
+  { photo: 'kerwin2.jpg',     },
+  { photo: 'kerwin3.jpg',     },
+  { photo: 'kerwin4.jpg',   },
+  { photo: 'kerwin5.jpg',  },
+  { photo: 'kerwin6.jpg',     },
+  { photo: 'kerwin7.jpg',   },
+  { photo: 'kerwin8.jpg',    },
 
   // Emoji-only cards (no photo needed)
   { caption: 'Si Ninong, **kuya ni Ninang**, nawawala na naman tuwing Disyembre 🙈', emoji: '🙈', color: '#1565c0' },
