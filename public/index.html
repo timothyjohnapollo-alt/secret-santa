@@ -19,7 +19,7 @@
       <div class="card-body">
 <div id="hero">
         <h1 class="title">SECRET SANTA: <span>PINOY EDITION</span> 🎅</h1>
-        <p class="subtitle">Handa ka na bang malaman kung sino ang pagbibigyan mo? Enter your codename and let the Christmas chaos begin!</p>
+        <p class="subtitle">Handa ka na bang malaman kung sino ang pagbibigyan mo? Enter your codename</p>
         </div>
 
         <!-- loading -->
@@ -28,8 +28,8 @@
         <!-- sign up (before shuffle) -->
         <form class="view" id="v-join" hidden novalidate>
           <label class="field"><span class="field-label">Your codename</span>
-            <input class="input" id="j-code" maxlength="30" autocomplete="off" placeholder="e.g. Bibingka Supremacy" />
-            <span class="field-hint">Wag totoong pangalan. Ito ang makikita ng Secret Santa mo.</span></label>
+            <input class="input" id="j-code" maxlength="30" autocomplete="off" placeholder="e.g. Kerwin Borja" />
+            <span class="field-hint">Wag totoong pangalan. talonggis ka ba.</span></label>
           <label class="field"><span class="field-label">Your email</span>
             <input class="input" id="j-email" type="email" maxlength="254" autocomplete="email" placeholder="juan@company.com" />
             <span class="field-hint">Si Admin lang makakakita nito. Kailangan mo ulit 'to pag mag-reveal.</span></label>
@@ -64,7 +64,7 @@
             <p class="reveal-label">YOUR ASSIGNED PERSON:</p>
             <p class="assigned" id="partner"></p>
             <div class="relatives" id="relatives"></div>
-            <p class="funny">Congratulations! Ikaw ang magiging dahilan ng saya niya this Christmas. Huwag mong ibuking ang sarili mo!</p>
+            <p class="funny">Congratulations! Ikaw ang magiging dahilan ng saya niya this Christmas. tangina mo huwag mong ibuking ang sarili mo!</p>
             <p class="repeat-note" id="repeat-note" hidden>(Siya pa rin. Walang palitan.)</p>
             <div class="actions"><button class="btn btn-black btn-big" id="b-got" type="button">I'VE GOT MY PERSON! 🎁</button></div>
             <div class="views-row"><span>▶ 1 view (ikaw lang)</span><span>🔒 Secret</span></div>
@@ -75,14 +75,14 @@
         <div class="view center" id="v-done" hidden>
           <div class="big-emoji">🤐</div>
           <h2>Off the record na 'yan.</h2>
-          <p>Wag ibuking ang sarili. Nakalimutan mo kung sino? Bumalik ka lang dito at i-enter ulit ang codename + email mo.</p>
+          <p>Wag ibuking ang sarili. Nakalimutan mo kung sino? BOBO KA BA! Bumalik ka lang dito at i-enter ulit ang codename + email mo.</p>
           <button class="btn btn-ghost" id="b-back" type="button">Balik sa simula</button>
         </div>
 
         <div class="alert" id="alert" role="alert" hidden></div>
       </div>
 
-      <div class="lower-third"><div class="l1" id="lt-1">ICYMI</div><div class="l2" id="lt-2">Secret Santa: Pinoy Edition, live na 🎁</div></div>
+      <div class="lower-third"><div class="l1" id="lt-1">eto sila</div><div class="l2" id="lt-2">pasko na mga bitches!!!</div></div>
     </section>
 
     <section class="card how">
@@ -97,7 +97,7 @@
         </ol>
       </div>
     </section>
-    <footer class="footer">© Secret Santa News Network · Off the record 🎄</footer>
+    <footer class="footer">© alagad ni kerwin dibine at ren3 🎄</footer>
   </main>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
@@ -106,7 +106,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const alertBox = $('alert');
-    const DECOYS = ['Si Boss?! 😱', 'Si Crush?! 😳', 'Si Ninong?! 🙈', 'Si HR?! 📋', 'Si Kuya IT?! 💻', 'Si Rudolph?! 🦌', 'Ikaw mismo?! 🤔'];
+    const DECOYS = ['schizo sa chowking', 'adik na leprekon', 'waray', 'para keith', 'kapit bahay mo', 'edgar', 'aso sa ciannat'];
     let state = { phase: null, drawnAt: null, count: 0 };
     let view = 'loading';
 
@@ -128,11 +128,11 @@
       $('hero').hidden = name === 'result' || name === 'done';
       // headline strip at the bottom of the card
       const strips = {
-        join: ['ICYMI', `${state.count} na ang sumali sa exchange gift 🎁`],
+        join: ['etong mga to', `${state.count} na ang sumali sa exchange gift 🎁`],
         joined: ['UPDATE', `Bagong participant: ${$('joined-name').textContent || 'ikaw'}, sumali na 🎁`],
-        reveal: ['BREAKING', 'Na-shuffle na ang mga pangalan. Reveal na! 🎲'],
-        result: ['DEVELOPING STORY', 'Wag ibuking: bawal i-screenshot at i-share 🤐'],
-        done: ['OFF THE RECORD', 'Ang sikreto ay mananatiling sikreto 🤫'],
+        reveal: ['BREAKING', 'Na-shuffle na'],
+        result: ['DEVELOPING STORY', 'Wag ibuking: tantado !'],
+        done: ['OFF THE RECORD', 'secret lang kupal ka'],
       };
       if (strips[name]) { $('lt-1').textContent = strips[name][0]; $('lt-2').textContent = strips[name][1]; }
     }
@@ -236,7 +236,7 @@
       drawInfo();
       if (before !== state.phase + state.drawnAt) {
         route();
-        if (state.phase === 'drawn') say('Na-shuffle na ni Admin! 🎲 Reveal na!', 'info');
+        if (state.phase === 'drawn') say('Na-shuffle na ina niyo!!!', 'info');
       }
     }, 15000);
 
