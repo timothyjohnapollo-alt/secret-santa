@@ -28,22 +28,5 @@ const PHOTOS = [
   { photo: 'kerwin7.jpg',   },
   { photo: 'kerwin8.jpg',    },
 
-  // Emoji-only cards (no photo needed)
-  { caption: 'Si Ninong, **kuya ni Ninang**, nawawala na naman tuwing Disyembre 🙈', emoji: '🙈', color: '#1565c0' },
-  { caption: 'Queso de Bola, **pinsan ni Hamon**, dumalaw sa Noche Buena 🧀', emoji: '🧀', color: '#f9a825' },
-  { caption: 'Tumbler, **apo ni Mug**, natanggap ulit sa exchange gift 😭', emoji: '🥤', color: '#00897b' },
-  { caption: '13th month, **kapatid ni Bonus**, nawala agad 💸', emoji: '💸', color: '#2e7d32' },
-  { caption: 'Lechon, **tito ni Belly**, nag-viral sa handaan 🐷', emoji: '🍖', color: '#ad1457' },
-  { caption: 'Jowa, **kapatid ni Forever**, hindi pa rin dumating 💔', emoji: '💔', color: '#37474f' },
-];
-
-// Scrolling headlines in the yellow BREAKING bar at the top.
-const TICKER = [
-  'SECRET SANTA: PINOY EDITION 🎅',
-  'Ninong, nawawala na naman tuwing Disyembre 🙈',
-  'Queso de Bola, pinsan ni Hamon, dumating na 🧀',
-  'Tumbler, apo ni Mug, natanggap ulit 😭',
-  'Bawal mag-spoil kung sino nabunot mo 🤐',
-  'Lechon, tito ni Belly, nag-viral sa handaan 🐷',
-  'Budget ₱500, bawal tipid 💸',
+  
 ];
